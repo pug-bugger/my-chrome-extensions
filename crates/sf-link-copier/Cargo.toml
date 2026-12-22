@@ -1,0 +1,48 @@
+[package]
+name = "sf-link-copier"
+version = "1.0.0"
+edition = "2021"
+description = "Chrome extension: click a Salesforce record title to copy it as a link (title + URL)"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+js-sys = "0.3"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+
+[dependencies.web-sys]
+version = "0.3"
+features = [
+  "AssignedNodesOptions",
+  "Blob",
+  "BlobPropertyBag",
+  "ClipboardEvent",
+  "CssStyleDeclaration",
+  "DataTransfer",
+  "Document",
+  "DomTokenList",
+  "Element",
+  "Event",
+  "EventTarget",
+  "HtmlDocument",
+  "HtmlElement",
+  "HtmlSlotElement",
+  "Location",
+  "MouseEvent",
+  "Node",
+  "NodeList",
+  "Selection",
+  "ShadowRoot",
+  "UiEvent",
+  "Window",
+  "console",
+]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
