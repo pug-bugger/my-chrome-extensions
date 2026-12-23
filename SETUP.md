@@ -44,7 +44,7 @@ If you use several Chrome profiles, repeat this step in each one.
 ## 3. Check that it works
 
 - **Decorations:** open any website, for example `https://example.com`. A garland
-  hangs from the top of the page.
+  hangs from the top of the page, and dogs, cats and cars are out at the bottom.
 - **Salesforce link copier:** open a Salesforce record and click its title. The
   message "Link copied" appears.
 - **Settings:** click the extension's icon to switch features on or off and to

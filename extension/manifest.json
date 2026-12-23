@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "My Chrome Extensions",
-  "version": "2.3.2",
+  "version": "2.5.0",
   "description": "A personal toolbox: Salesforce record link copier and holiday decorations, each with its own on/off switch.",
   "icons": {
     "16": "icons/icon16.png",
@@ -27,6 +27,8 @@
       "js": [
         "shared/settings.js",
         "features/decorations/garland.js",
+        "features/decorations/street-sprites.js",
+        "features/decorations/street.js",
         "features/decorations/content.js"
       ],
       "run_at": "document_idle"

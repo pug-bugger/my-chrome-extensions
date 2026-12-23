@@ -6,7 +6,7 @@ switch each feature on or off; changes apply to open tabs immediately.
 | Feature | Runs on | What it does |
 | --- | --- | --- |
 | **Salesforce link copier** | Salesforce | Click a record title to copy it as a link |
-| **Decorations** | every website | Hangs a garland along the top of the page |
+| **Decorations** | every website | Hangs a garland along the top of the page and runs a pixel-art street along the bottom |
 
 ---
 
@@ -40,12 +40,34 @@ Settings in the popup:
 - **Garland**, in three groups you can collapse:
   - *Lights*: light bulbs, looped lights, candle lights, curly lights
   - *Evergreen*: bauble and fir, gift tag and leaves, present and fir, starry fir
-  - *Stars & vines*: stars, leafy vines
-- **Animation**: twinkling and swaying, or completely still
+  - *Stars & vines*: stars, leafy vines, and a monkey that swings hand over hand
+    along the top edge of the page, from left to right
+- **Street**: which of dogs, cats and cars are out along the bottom of the page
+- **Animation**: everything moves, or is completely still
 - **Size**: small, medium or large
 
-The garland ignores the mouse, so you can click whatever is behind it. It is
-left out when you print.
+Both ignore the mouse, so you can click whatever is behind them. They are left
+out when you print.
+
+### Life on the street
+
+Nothing on the street is a recording. Every animal has its own temperament
+(playful, social, brave, agile) and energy, and chooses what to do from what is
+going on around it:
+
+- Dogs that meet sniff and circle each other. Depending on their mood they then
+  play **tag**, **race** to a flag, cuddle up, walk on together, or quarrel until
+  one of them backs down.
+- Now and then a **ball** bounces in. Dogs fetch it and steal it from each other;
+  whoever held it longest gets the crown.
+- Dogs chase **cats**. A cat escapes to the roof of a parked car, jumps over the
+  dog, or turns round and hisses. Sometimes they become friends.
+- **Cars** queue, park and pull away. They brake and honk for a dog that follows
+  the ball onto the road, and some dogs like to see them off.
+
+They remember each other: friends play more often, a dog that was hissed at keeps
+away from that cat, and grudges fade with time. Every page has its own street,
+which starts afresh when you open or reload the page.
 
 Chrome does not let extensions draw on the browser's own toolbar or bookmarks
 bar, so the garland hangs from the top edge of the page, right below them. It
@@ -143,7 +165,8 @@ my-chrome-extensions/
     ├── shared/settings.js        default settings, load / save / watch
     └── features/
         ├── sf-link-copier/       content.js (loader) + pkg/ (compiled Rust)
-        └── decorations/          garland.js (drawing) + content.js (placement)
+        └── decorations/          garland.js and street-sprites.js (drawing),
+                                  street.js (behavior), content.js (placement)
 ```
 
 ### Adding a feature
@@ -160,6 +183,11 @@ my-chrome-extensions/
 - **New garland style**: add an entry to `STYLES` in
   `extension/features/decorations/garland.js` and give it one of the `GROUPS`.
   The popup picks it up by itself.
+- **New dog, cat or car**: add an entry to `DOGS`, `CATS` or `CARS` in
+  `extension/features/decorations/street-sprites.js`. A car also needs its shape
+  in `drawCar`.
+- **What animals do**: `decide` in `extension/features/decorations/street.js`
+  weighs the activities; each activity is a generator function above it.
 - **Plain-text link format** (`Title - URL`): change `link_formats` in
   `crates/sf-link-copier/src/text.rs`, then run `./build.sh`.
 - **Other Salesforce domains**, for example Government Cloud: add the domain to

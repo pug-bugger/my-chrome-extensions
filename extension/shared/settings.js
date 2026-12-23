@@ -8,6 +8,9 @@ globalThis.MyExtSettings = (() => {
     decorationStyle: "bulbs", // a key of Garland.STYLES
     decorationAnimated: true,
     decorationSize: "medium", // a key of Garland.SIZES
+    streetDogs: true, // who is out along the bottom of the page
+    streetCats: true,
+    streetCars: true,
   });
 
   const load = () => chrome.storage.sync.get(DEFAULTS);

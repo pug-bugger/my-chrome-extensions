@@ -6,6 +6,8 @@
     <link rel="stylesheet" href="popup.css" />
     <script src="../shared/settings.js" defer></script>
     <script src="../features/decorations/garland.js" defer></script>
+    <script src="../features/decorations/street-sprites.js" defer></script>
+    <script src="../features/decorations/street.js" defer></script>
     <script src="popup.js" defer></script>
   </head>
   <body>
@@ -21,7 +23,7 @@
             <svg class="chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" /></svg>
             <span>
               <strong>Decorations</strong>
-              <small>A garland along the top of every page</small>
+              <small>A garland on top and a street below</small>
             </span>
           </button>
           <input type="checkbox" role="switch" name="decorationsEnabled" aria-label="Decorations" />
@@ -39,6 +41,14 @@
                 <label><input class="hidden" type="radio" name="decorationSize" value="small" />Small</label>
                 <label><input class="hidden" type="radio" name="decorationSize" value="medium" />Medium</label>
                 <label><input class="hidden" type="radio" name="decorationSize" value="large" />Large</label>
+              </div>
+            </div>
+            <div class="row">
+              <span id="street-label">Street</span>
+              <div class="chips" role="group" aria-labelledby="street-label">
+                <label><input class="hidden" type="checkbox" name="streetDogs" />Dogs</label>
+                <label><input class="hidden" type="checkbox" name="streetCats" />Cats</label>
+                <label><input class="hidden" type="checkbox" name="streetCars" />Cars</label>
               </div>
             </div>
             <div class="row" id="garland-label">Garland</div>

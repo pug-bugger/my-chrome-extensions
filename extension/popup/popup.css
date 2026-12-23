@@ -114,6 +114,17 @@ input[role="switch"]:checked:active::before { translate: 11px; }
 .segmented:has(label:nth-child(3) :checked)::before { translate: 112px; }
 .segmented label { position: relative; padding: 2px 0; border-radius: 7px; font-size: 12px; text-align: center; cursor: pointer; }
 
+.chips { display: flex; gap: 4px; }
+.chips label {
+  padding: 2px 11px;
+  border-radius: 9px;
+  background: var(--track);
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.chips label:has(:checked) { background: light-dark(#2b4d7a, #4d80c2); color: #fff; }
+
 /* Garland groups */
 /* An inset panel with arrows on the right, so groups don't read as features. */
 #style-groups { margin: 0 10px 10px; border-radius: 9px; background: var(--track); }
