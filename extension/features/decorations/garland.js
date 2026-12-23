@@ -38,6 +38,7 @@ globalThis.Garland = (() => {
     starryFir: { group: "evergreen", label: "Starry fir", height: 68, draw: drawStarryFir },
     stars: { group: "hanging", label: "Stars", height: 68, draw: drawStars },
     vines: { group: "hanging", label: "Leafy vines", height: 116, draw: drawVines },
+    monkey: { group: "hanging", label: "Swinging monkey", height: 116, draw: drawMonkey },
   };
 
   const CSS = `
@@ -46,6 +47,10 @@ globalThis.Garland = (() => {
     .animated .on { animation: garland-on 2.4s ease-in-out infinite; }
     .animated .off { animation: garland-off 2.4s ease-in-out infinite; }
     .animated .sway { animation: garland-sway 4s ease-in-out infinite; }
+    .animated .travel { animation: garland-travel infinite; }
+    .animated .frame { visibility: hidden; animation: garland-frame linear infinite; }
+    @keyframes garland-travel { to { transform: translateX(var(--travel)) } }
+    @keyframes garland-frame { 0% { visibility: visible } ${100 / 48}%, 100% { visibility: hidden } }
     @keyframes garland-on { 0%, 100% { opacity: 1 } 50% { opacity: .1 } }
     @keyframes garland-off { 0%, 100% { opacity: 0 } 50% { opacity: .35 } }
     @keyframes garland-sway {
@@ -434,6 +439,259 @@ globalThis.Garland = (() => {
       const g = at(svg, x, y(x) + (i % 2 ? 9 : -7), (i % 3) * 12 - 12);
       star(svg, g, { color: GOLD, index: i, radius: i % 2 ? 8 : 11.5 });
     }
+  }
+
+  // ---- the swinging monkey ------------------------------------------------
+  // Pixel art: everything below is measured in square "cells", and every frame
+  // is drawn onto that grid, so the pixels stay upright while the monkey swings.
+
+  const CELL = 15 / 7; // 1.5 CSS pixels at medium size
+  const MONKEY_COLORS = {
+    K: "#272526", a: "#ee7429", b: "#b5451d", d: "#821f0c",
+    e: "#fec484", f: "#ffd49c", g: "#e2a562", h: "#ba6853",
+  };
+  const MONKEY_HEAD = [
+    "...........K..........",
+    ".........KKaKK........",
+    ".......KKbbbbaK.......",
+    "......KbbbbbbbbKK.....",
+    ".....KbbabbabbabaK....",
+    "....KbbabbabbabbbaK...",
+    "...KbbbbKKKdbbKKbbK...",
+    "...KbbbKeeeKdKeeKbbK..",
+    "..KbbbKeeeeeKeeeeKbK..",
+    "..KbbKeeeeeeeeeeeKbK..",
+    ".KKKbKeeeeeeeeeeeKbKK.",
+    "KeeKbKeeeeKfeeKeeKbKeK",
+    "KegKbbKeeeKeeeKeeKbKeK",
+    "KeeKbbbKeffeeeffKbbKeK",
+    ".KKKbbKeeeehhheeeKbKK.",
+    "..KdbKeeeeeeKeeeeKdK..",
+    "...KbKgeeKeeKeKeeKK...",
+    "....KbKgeeKKKKeegK....",
+    ".....KKgggggggggK.....",
+    ".......KKKKKKKKK......",
+  ];
+  const REACH = 28; // between two handholds
+  const ARM = 28; // upper arm and forearm together
+  const GRIP_Y = 0; // the top edge of the page
+  const FRAMES = 24; // per handhold; garland-frame shows each for 1/48 of a cycle
+  const HANDHOLD_SECONDS = 0.9;
+
+  /** A sparse grid of colored cells. */
+  function pixelGrid() {
+    const cells = new Map(); // "x,y" -> color key
+    const set = (x, y, color) => cells.set(`${x},${y}`, color);
+
+    /** An outlined limb of the given thickness along `points`. */
+    function limb(points, radius, { fill = "b", light = "a", shade = "d" } = {}) {
+      const inside = new Set();
+      for (let i = 1; i < points.length; i++) {
+        const [[x0, y0], [x1, y1]] = [points[i - 1], points[i]];
+        const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) || 1;
+        for (let s = 0; s <= steps; s++) {
+          const cx = x0 + ((x1 - x0) * s) / steps;
+          const cy = y0 + ((y1 - y0) * s) / steps;
+          for (let y = Math.ceil(cy - radius); y <= cy + radius; y++) {
+            for (let x = Math.ceil(cx - radius); x <= cx + radius; x++) {
+              if (Math.hypot(x - cx, y - cy) <= radius) inside.add(`${x},${y}`);
+            }
+          }
+        }
+      }
+      const spots = [...inside].map((key) => key.split(",").map(Number));
+      for (const [x, y] of spots) {
+        for (const [nx, ny] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) {
+          if (!inside.has(`${nx},${ny}`)) set(nx, ny, "K");
+        }
+      }
+      for (const [x, y] of spots) {
+        const isLeft = !inside.has(`${x - 1},${y}`);
+        const isRight = !inside.has(`${x + 1},${y}`);
+        set(x, y, isRight ? shade : isLeft ? light : fill);
+      }
+    }
+
+    function sprite(rows, left, top) {
+      rows.forEach((row, y) => [...row].forEach((c, x) => c !== "." && set(left + x, top + y, c)));
+    }
+
+    /** One path per color, with neighboring cells of a row joined together. */
+    function paint(parent, colors) {
+      const paths = {};
+      const sorted = [...cells].map(([key, color]) => [...key.split(",").map(Number), color]);
+      sorted.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+      for (let i = 0; i < sorted.length; ) {
+        const [x, y, color] = sorted[i];
+        let length = 0;
+        while (i < sorted.length && sorted[i][0] === x + length && sorted[i][1] === y && sorted[i][2] === color) {
+          length++;
+          i++;
+        }
+        paths[color] = `${paths[color] ?? ""}M${x} ${y}h${length}v1h-${length}z`;
+      }
+      for (const [color, d] of Object.entries(paths)) el(parent, "path", { d, fill: colors[color] });
+    }
+
+    return { limb, sprite, paint };
+  }
+
+  const smooth = (from, to, t) => {
+    const x = Math.min(1, Math.max(0, (t - from) / (to - from)));
+    return x * x * (3 - 2 * x);
+  };
+  const mix = (a, b, amount) => a.map((value, i) => value + (b[i] - value) * amount);
+  /** `length` away from a point; angle 0 is straight down, positive is forward. */
+  const from = ([x, y], angle, length) => [x + length * Math.sin(angle), y + length * Math.cos(angle)];
+
+  /** The elbow, always bending the way a real one does, and the hand within reach. */
+  function bendArm(shoulder, target) {
+    const [dx, dy] = [target[0] - shoulder[0], target[1] - shoulder[1]];
+    const wanted = Math.hypot(dx, dy) || 1;
+    const distance = Math.min(wanted, ARM - 0.1);
+    const [ux, uy] = [dx / wanted, dy / wanted];
+    const bend = Math.sqrt((ARM / 2) ** 2 - (distance / 2) ** 2);
+    return {
+      elbow: [shoulder[0] + (ux * distance) / 2 - uy * bend, shoulder[1] + (uy * distance) / 2 + ux * bend],
+      hand: [shoulder[0] + ux * distance, shoulder[1] + uy * distance],
+    };
+  }
+
+  /**
+   * The free arm between two handholds: [moment, upper arm, elbow bend] in
+   * degrees. The elbow drops behind, the folded forearm passes the chest, and
+   * the arm unfolds up to the next handhold.
+   */
+  const RECOVERY = [
+    [0, -155, 20], [0.2, -112, 70], [0.4, -38, 112], [0.6, 36, 112], [0.78, 100, 66], [0.9, 134, 28], [1, 147, 20],
+  ];
+
+  /** Where the free hand is, relative to its shoulder. */
+  function recoveringHand(t) {
+    const last = RECOVERY.length - 1;
+    const i = Math.min(last - 1, RECOVERY.findLastIndex(([moment]) => moment <= t));
+    const [start, end] = [RECOVERY[i], RECOVERY[i + 1]];
+    const u = (t - start[0]) / (end[0] - start[0]);
+    // A cubic curve through the poses, so the arm never changes speed abruptly.
+    const value = (k) => {
+      const slope = (j) => {
+        const [a, b] = [RECOVERY[Math.max(0, j - 1)], RECOVERY[Math.min(last, j + 1)]];
+        return ((b[k] - a[k]) / (b[0] - a[0])) * (end[0] - start[0]);
+      };
+      return (2 * u ** 3 - 3 * u ** 2 + 1) * start[k] + (u ** 3 - 2 * u ** 2 + u) * slope(i)
+        + (3 * u ** 2 - 2 * u ** 3) * end[k] + (u ** 3 - u ** 2) * slope(i + 1);
+    };
+    const upper = (value(1) * Math.PI) / 180;
+    const fore = upper + (value(2) * Math.PI) / 180;
+    return from(from([0, 0], upper, ARM / 2), fore, ARM / 2);
+  }
+
+  /**
+   * The monkey at moment `t` (0 to 1) of swinging under the handhold at `gripX`.
+   * Around t = 0 and 1 both hands hold on; in between, the free one moves ahead.
+   * Everything repeats smoothly from one handhold to the next.
+   */
+  function monkeyFrame(parent, { t, gripX, nearHandHolds }) {
+    const grid = pixelGrid();
+    const wave = (lag = 0) => Math.cos(2 * Math.PI * (t - lag));
+
+    // The chest dips and speeds up under the handhold, like a pendulum.
+    const chest = [
+      gripX + REACH * (t - 0.5 - (0.42 * Math.sin(2 * Math.PI * t)) / (2 * Math.PI)),
+      GRIP_Y + 23.5 - 3 * wave(),
+    ];
+    // It also turns: the shoulder of the reaching arm comes forward.
+    const turn = 2 * Math.cos(Math.PI * t);
+    const gripShoulder = [chest[0] + turn, chest[1]];
+    const freeShoulder = [chest[0] - turn, chest[1]];
+
+    const gripArm = bendArm(gripShoulder, [gripX, GRIP_Y]);
+    const [rx, ry] = recoveringHand(t);
+    let target = [freeShoulder[0] + rx, freeShoulder[1] + ry];
+    target = mix(target, [gripX - REACH, GRIP_Y], 1 - smooth(0.07, 0.26, t));
+    target = mix(target, [gripX + REACH, GRIP_Y], smooth(0.64, 0.88, t));
+    const freeArm = bendArm(freeShoulder, target);
+    const freeHolds = t < 0.07 || t > 0.88;
+
+    // The hips follow the chest late, the feet later still, the tail last.
+    const lean = 0.34 * wave(0.07);
+    const hip = from(chest, lean, 10);
+
+    const drawArm = (shoulder, { elbow, hand }, holds, isNear) => {
+      const fur = isNear ? {} : { fill: "d", light: "b" };
+      grid.limb([shoulder, elbow, hand], 1.5, fur);
+      const along = Math.atan2(hand[0] - elbow[0], hand[1] - elbow[1]);
+      const skin = { fill: "e", light: "f", shade: "g" };
+      if (holds) grid.limb([[hand[0] - 1, hand[1]], [hand[0] + 1, hand[1]]], 1.5, skin);
+      else grid.limb([hand, from(hand, along + 0.25, 2)], 1.2, skin);
+    };
+    const stride = 0.22 * Math.cos(Math.PI * t) * (nearHandHolds ? 1 : -1);
+    const drawLeg = (side, fur) => {
+      const thigh = 0.62 + 0.42 * wave(0.12) + side * stride;
+      const shin = thigh - 1.15 + 0.3 * wave(0.2);
+      const knee = from(hip, thigh, 6);
+      const foot = from(knee, shin, 5);
+      grid.limb([hip, knee, foot], 1.6, fur);
+      grid.limb([foot, from(foot, shin + 1.35, 2.5)], 1.2, { fill: "e", light: "f", shade: "g" });
+    };
+
+    const tail = [hip];
+    [-1.1, -1.4, -1.9, -2.6, -3.1, -2.7, -1.9, -1.1].forEach((angle, i) => {
+      tail.push(from(tail[i], angle + (0.12 + i * 0.03) * wave(0.15 + i * 0.05), i < 6 ? 4 : 3));
+    });
+    grid.limb(tail, 0.9);
+
+    const arms = [
+      [gripShoulder, gripArm, true, nearHandHolds],
+      [freeShoulder, freeArm, freeHolds, !nearHandHolds],
+    ].sort((a, b) => a[3] - b[3]);
+    drawArm(...arms[0]);
+    drawLeg(-1, { fill: "d", light: "b" });
+    grid.limb([chest, hip], 3.6);
+    drawLeg(1);
+    drawArm(...arms[1]);
+    const nod = from(chest, 0.5 * lean + Math.PI, 18);
+    grid.sprite(MONKEY_HEAD, Math.round(nod[0]) - 8, Math.round(nod[1]));
+    grid.paint(parent, MONKEY_COLORS);
+  }
+
+  let swingFrames; // drawn once, then copied on every redraw
+
+  function drawSwingFrames() {
+    return Array.from({ length: 2 * FRAMES }, (_, i) => {
+      const frame = document.createElementNS(NS, "g");
+      const isSecond = i >= FRAMES;
+      monkeyFrame(frame, { t: (i % FRAMES) / FRAMES, gripX: isSecond ? REACH : 0, nearHandHolds: !isSecond });
+      return frame;
+    });
+  }
+
+  function drawMonkey(svg, width) {
+    const scene = el(svg, "g", { transform: `scale(${CELL})`, "shape-rendering": "crispEdges" });
+    const cells = Math.ceil(width / CELL);
+
+    if (!svg.classList.contains("animated")) {
+      monkeyFrame(scene, { t: 0, gripX: Math.round((cells + REACH) / 2), nearHandHolds: true });
+      return;
+    }
+    // Two handholds make a cycle, after which the monkey is moved along by as much.
+    const cycles = Math.ceil((cells + 45) / (2 * REACH)); // 45: until the tail is out of sight
+    const seconds = 2 * HANDHOLD_SECONDS;
+    // Keeps frame changes off the exact moments the screen refreshes; there,
+    // rounding could show no frame, or two, for an instant.
+    const nudge = 0.0008;
+    const monkey = el(scene, "g", {
+      class: "travel",
+      style: `--travel:${cycles * 2 * REACH}px;animation-duration:${cycles * seconds}s;animation-delay:${-nudge}s;animation-timing-function:steps(${cycles})`,
+    });
+    swingFrames ??= drawSwingFrames();
+    swingFrames.forEach((drawing, i) => {
+      const delay = (i / (2 * FRAMES) - 1) * seconds - nudge;
+      const frame = el(monkey, "g", {
+        class: "frame", style: `animation-duration:${seconds}s;animation-delay:${delay.toFixed(4)}s`,
+      });
+      frame.append(...drawing.cloneNode(true).childNodes);
+    });
   }
 
   // ---- public API ---------------------------------------------------------
