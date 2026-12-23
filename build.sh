@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds the Rust feature (Salesforce link copier) to WebAssembly.
-# The other features are plain JavaScript and need no build step.
+# Builds the Rust part of the Salesforce record link copier to WebAssembly.
+# Everything else is plain JavaScript and needs no build step.
 # Afterwards, reload the extension on chrome://extensions.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 # "~" so the committed build does not reveal the name of whoever built it.
 export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=~"
 
-out="$PWD/extension/features/sf-link-copier/pkg"
+out="$PWD/extensions/sf-link-copier/pkg"
 wasm-pack build crates/sf-link-copier --release --target web --no-typescript --no-pack --out-dir "$out"
 
 # wasm-pack drops a catch-all .gitignore in the output folder; the built files

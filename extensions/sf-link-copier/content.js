@@ -2,7 +2,7 @@
 // the Rust/WebAssembly module (built into ./pkg by build.sh) and switches it
 // on or off. The feature's logic lives in crates/sf-link-copier/src/*.rs.
 (() => {
-  const PKG = "features/sf-link-copier/pkg/";
+  const PKG = "pkg/";
   let enabled = false;
   let loading = null;
   let retired = false;
@@ -30,7 +30,7 @@
   }
 
   MyExtSettings.watch(async (settings) => {
-    enabled = settings.sfLinkCopierEnabled;
+    enabled = settings.enabled;
     if (!enabled && !loading) return; // never switched on in this tab
     try {
       const wasm = await (loading ??= loadModule());

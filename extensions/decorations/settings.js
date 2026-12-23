@@ -1,9 +1,8 @@
-// Settings shared by the popup and every feature's content script.
+// Settings shared by the popup and the content script.
 // Stored in chrome.storage.sync, so changes reach open tabs immediately.
 // Assigned with `=`: after an update this must replace the previous version.
 globalThis.MyExtSettings = (() => {
   const DEFAULTS = Object.freeze({
-    sfLinkCopierEnabled: true,
     decorationsEnabled: true,
     decorationStyle: "bulbs", // a key of Garland.STYLES
     decorationAnimated: true,

@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Record Link Copier for Salesforce",
+  "short_name": "Record Link Copier",
+  "version": "1.0.0",
+  "description": "Click a record's title in Salesforce to copy it as a link, ready to paste into chat, email or documents.",
+  "minimum_chrome_version": "123",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage", "scripting"],
+  "host_permissions": ["https://*.force.com/*", "https://*.salesforce.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Record Link Copier",
+    "default_popup": "popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.force.com/*", "https://*.salesforce.com/*"],
+      "js": ["settings.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["pkg/sf_link_copier.js", "pkg/sf_link_copier_bg.wasm"],
+      "matches": ["https://*.force.com/*", "https://*.salesforce.com/*"]
+    }
+  ]
+}

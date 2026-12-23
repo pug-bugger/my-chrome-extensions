@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light dark;
+  --navy: #2b4d7a; /* pugbug.lt */
+  --cream: #f3f0e8;
+}
+* { box-sizing: border-box; }
+body {
+  width: 320px;
+  margin: 0;
+  background: light-dark(#fff, #20252c);
+  color: light-dark(#15171b, #e9ecf0);
+  font: 13px/1.45 system-ui, sans-serif;
+}
+:focus-visible { outline: 2px solid light-dark(#2b4d7a, #82aee6); outline-offset: 2px; }
+header { display: flex; align-items: center; gap: 7px; padding: 8px 12px 8px 10px; background: var(--navy); color: var(--cream); }
+header :focus-visible { outline-color: var(--cream); }
+h1 { flex: 1; margin: 0; font-size: 13px; font-weight: 600; }
+p { margin: 0; padding: 12px; }
+
+input[role="switch"] {
+  appearance: none;
+  flex: none;
+  width: 32px;
+  height: 18px;
+  margin: 0;
+  border-radius: 9px;
+  background: #14263d;
+  cursor: pointer;
+}
+input[role="switch"]::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 2px;
+  border-radius: 7px;
+  background: #fff;
+}
+input[role="switch"]:checked { background: #5b93db; }
+input[role="switch"]:checked::before { translate: 14px; }

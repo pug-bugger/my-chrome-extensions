@@ -1,12 +1,11 @@
 # My Chrome Extensions
 
-One Chrome extension that holds several small features. Click its toolbar icon to
-switch each feature on or off; changes apply to open tabs immediately.
+Two small Chrome extensions. Each works on its own, so install either or both.
 
-| Feature | Runs on | What it does |
-| --- | --- | --- |
-| **Salesforce link copier** | Salesforce | Click a record title to copy it as a link |
-| **Decorations** | every website | Hangs a garland along the top of the page and runs a pixel-art street along the bottom |
+| Extension | Folder | Runs on | What it does |
+| --- | --- | --- | --- |
+| **Pixel Street** | `extensions/decorations` | every website | Hangs a garland along the top of the page and runs a pixel-art street along the bottom |
+| **Record Link Copier for Salesforce** | `extensions/sf-link-copier` | Salesforce | Click a record title to copy it as a link |
 
 ---
 
@@ -21,19 +20,19 @@ git clone https://github.com/pug-bugger/my-chrome-extensions.git
 [SETUP.md](SETUP.md) has the detailed version of these steps, including how to
 update and what to do when something goes wrong.
 
-The ready-to-use extension is the **`extension`** folder. It already contains
-the compiled WebAssembly, so you don't need Rust to install it.
+Both folders are ready to use. The compiled WebAssembly is included, so you don't
+need Rust to install them.
 
 1. Open **`chrome://extensions`** and turn on **Developer mode** (top-right).
-2. If the old **Salesforce Record Link Copier** is listed, **remove** it.
-3. Click **Load unpacked** and select `my-chrome-extensions/extension`
-   (the folder that contains `manifest.json`).
-4. Click the puzzle-piece icon in the toolbar and pin **My Chrome Extensions**.
+2. If the old combined **My Chrome Extensions** is listed, **remove** it.
+3. Click **Load unpacked** and select `extensions/decorations` or
+   `extensions/sf-link-copier`. Repeat for the other one if you want both.
+4. Click the puzzle-piece icon in the toolbar and pin them.
 
-Chrome will say the extension can read and change data on all websites. The
-decorations need that to draw on every page.
+Chrome will say Pixel Street can read and change data on all websites. It needs
+that to draw on every page.
 
-## Decorations
+## Pixel Street
 
 Settings in the popup:
 
@@ -74,7 +73,7 @@ bar, so the garland hangs from the top edge of the page, right below them. It
 also cannot appear on Chrome's own pages (`chrome://…`, the New Tab page) or the
 Chrome Web Store.
 
-## Salesforce link copier
+## Record Link Copier for Salesforce
 
 One click on a record's title copies it **as a link to the record**:
 
@@ -104,15 +103,24 @@ Notes:
 
 ## Developing
 
-After changing any file, increase `version` in `extension/manifest.json` and open
-the popup: it notices the new version, reloads the extension and updates your
+After changing any file, increase `version` in that extension's `manifest.json` and
+open its popup: it notices the new version, reloads the extension and updates your
 open tabs. Clicking **reload** (↻) in `chrome://extensions` does the same.
 
-Only the Salesforce link copier needs a build; everything else is plain
-JavaScript. The built files in `extension/features/sf-link-copier/pkg` are
-committed, so the extension works straight after cloning.
+Only the link copier needs a build; everything else is plain JavaScript. The built
+files in `extensions/sf-link-copier/pkg` are committed, so the extension works
+straight after cloning.
 
-### Building the Rust feature
+### Publishing
+
+```bash
+./package.sh
+```
+
+This puts a zip of each extension in `dist`, ready for the Chrome Web Store. The
+listing text, permission explanations and images are in [`store`](store).
+
+### Building the link copier
 
 **One-time setup** (macOS/Linux):
 
@@ -136,7 +144,7 @@ On macOS you can use `brew install wasm-pack` instead of the last command.
 ./build.sh
 ```
 
-This writes the compiled files to `extension/features/sf-link-copier/pkg`. Commit
+This writes the compiled files to `extensions/sf-link-copier/pkg`. Commit
 them together with the Rust change.
 
 Rust normally stores the full path of its source files in the compiled file,
@@ -154,58 +162,50 @@ cargo test --manifest-path crates/sf-link-copier/Cargo.toml
 
 ```
 my-chrome-extensions/
-├── SETUP.md                      setting up on another computer
-├── build.sh                      builds the Rust feature
-├── crates/sf-link-copier/        Rust source of the Salesforce link copier
-└── extension/                    ← load THIS folder in Chrome
-    ├── manifest.json
-    ├── background.js             updates open tabs after a new version
-    ├── icons/                    pugbug.lt logo
-    ├── popup/                    feature toggles and settings
-    ├── shared/settings.js        default settings, load / save / watch
-    └── features/
-        ├── sf-link-copier/       content.js (loader) + pkg/ (compiled Rust)
-        └── decorations/          garland.js and street-sprites.js (drawing),
-                                  street.js (behavior), content.js (placement)
+├── SETUP.md                 setting up on another computer
+├── PRIVACY.md               privacy policy of both extensions
+├── build.sh                 builds the Rust part of the link copier
+├── package.sh               makes the zips for the Chrome Web Store
+├── store/                   listing text and images for the store
+├── crates/sf-link-copier/   Rust source of the link copier
+└── extensions/              ← load a folder from here in Chrome
+    ├── decorations/
+    │   ├── garland.js, street-sprites.js   drawing
+    │   ├── street.js                       behavior of the street
+    │   └── content.js                      placement on the page
+    └── sf-link-copier/
+        ├── content.js                      loads the compiled Rust
+        └── pkg/                            compiled Rust
 ```
 
-### Adding a feature
-
-1. Add an `…Enabled` default to `extension/shared/settings.js`.
-2. Create `extension/features/<name>/content.js` and react to the setting with
-   `MyExtSettings.watch(…)`.
-3. Register it under `content_scripts` in `extension/manifest.json`, after
-   `shared/settings.js`.
-4. Add a switch to `extension/popup/popup.html` whose `name` is the setting.
+Both also have a `manifest.json`, `popup/`, `icons/`, `settings.js` (defaults, load,
+save, watch) and `background.js` (updates open tabs after a new version).
 
 ### Customising
 
 - **New garland style**: add an entry to `STYLES` in
-  `extension/features/decorations/garland.js` and give it one of the `GROUPS`.
+  `extensions/decorations/garland.js` and give it one of the `GROUPS`.
   The popup picks it up by itself.
 - **New dog, cat or car**: add an entry to `DOGS`, `CATS` or `CARS` in
-  `extension/features/decorations/street-sprites.js`. A car also needs its shape
+  `extensions/decorations/street-sprites.js`. A car also needs its shape
   in `drawCar`.
-- **What animals do**: `decide` in `extension/features/decorations/street.js`
+- **What animals do**: `decide` in `extensions/decorations/street.js`
   weighs the activities; each activity is a generator function above it.
 - **Plain-text link format** (`Title - URL`): change `link_formats` in
   `crates/sf-link-copier/src/text.rs`, then run `./build.sh`.
 - **Other Salesforce domains**, for example Government Cloud: add the domain to
-  both Salesforce `matches` lists in `extension/manifest.json`.
+  `host_permissions` and both `matches` lists in
+  `extensions/sf-link-copier/manifest.json`.
 
 ## Troubleshooting
 
 | Problem | Fix |
 | --- | --- |
-| No underline when hovering the title | Reload the Salesforce tab. Check that the feature is on in the popup, and that **Site access** is **On all sites** in the extension’s **Details**. |
+| No underline when hovering the title | Reload the Salesforce tab. Check that the extension is switched on in its popup, and that **Site access** allows the Salesforce sites in the extension’s **Details**. |
 | "Could not copy the link to the clipboard" | Click once inside the page first so it has focus, then click the title again. |
 | "Load unpacked" is missing or greyed out | Your Chrome is managed by your company, which blocks developer-mode extensions. Ask your IT admin to allow it, or to deploy the extension for you. |
 | Need details | Right-click the page → **Inspect** → **Console**, and look for messages starting with `[SF Link Copier]`. |
 
 ## Privacy
 
-The extension sends nothing to any server of its own. Your settings are kept in
-Chrome's extension storage, which Chrome may sync through your Google account if
-you are signed in. The link copier reads the record title from the page and
-writes to your clipboard only when you click the title. The decorations do not
-read page content.
+Neither extension collects or sends any data. See [PRIVACY.md](PRIVACY.md).

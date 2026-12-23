@@ -34,11 +34,6 @@ function initExpander(button, openByDefault) {
   });
 }
 
-for (const button of document.querySelectorAll(".card-head .expander")) {
-  const body = document.getElementById(button.getAttribute("aria-controls"));
-  initExpander(button, "openByDefault" in body.dataset);
-}
-
 // ---- garland groups --------------------------------------------------------
 
 function styleCard(style, label) {

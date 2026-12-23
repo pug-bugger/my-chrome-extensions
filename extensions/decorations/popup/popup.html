@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pixel Street</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script src="../settings.js" defer></script>
+    <script src="../garland.js" defer></script>
+    <script src="../street-sprites.js" defer></script>
+    <script src="../street.js" defer></script>
+    <script src="popup.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <img src="../icons/icon48.png" width="20" height="20" alt="" />
+      <h1>Pixel Street</h1>
+      <input type="checkbox" role="switch" name="decorationsEnabled" aria-label="Pixel Street" />
+    </header>
+
+    <main>
+      <fieldset class="card" id="decoration-options">
+        <legend class="hidden">Decoration options</legend>
+        <label class="row">
+          <span>Animation</span>
+          <input type="checkbox" role="switch" name="decorationAnimated" />
+        </label>
+        <div class="row">
+          <span id="size-label">Size</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="size-label">
+            <label><input class="hidden" type="radio" name="decorationSize" value="small" />Small</label>
+            <label><input class="hidden" type="radio" name="decorationSize" value="medium" />Medium</label>
+            <label><input class="hidden" type="radio" name="decorationSize" value="large" />Large</label>
+          </div>
+        </div>
+        <div class="row">
+          <span id="street-label">Street</span>
+          <div class="chips" role="group" aria-labelledby="street-label">
+            <label><input class="hidden" type="checkbox" name="streetDogs" />Dogs</label>
+            <label><input class="hidden" type="checkbox" name="streetCats" />Cats</label>
+            <label><input class="hidden" type="checkbox" name="streetCars" />Cars</label>
+          </div>
+        </div>
+        <div class="row" id="garland-label">Garland</div>
+        <div id="style-groups" role="radiogroup" aria-labelledby="garland-label"></div>
+      </fieldset>
+    </main>
+
+    <template id="group-template">
+      <div class="group">
+        <button type="button" class="expander" aria-expanded="false">
+          <span class="group-name"></span>
+          <span class="group-selected"></span>
+          <svg class="chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" /></svg>
+        </button>
+        <div class="collapse"><div class="collapse-inner styles"></div></div>
+      </div>
+    </template>
+  </body>
+</html>
