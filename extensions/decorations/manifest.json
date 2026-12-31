@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Pixel Street: Holiday Decorations",
   "short_name": "Pixel Street",
-  "version": "1.0.0",
+  "version": "1.1.1",
   "description": "Hangs a garland along the top of every page and lets pixel-art dogs, cats and cars play along the bottom.",
   "minimum_chrome_version": "123",
   "icons": {

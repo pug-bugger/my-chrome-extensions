@@ -85,6 +85,7 @@
       dogs: settings.streetDogs,
       cats: settings.streetCats,
       cars: settings.streetCars,
+      carTheme: settings.carTheme,
     };
     const wanted = settings.decorationsEnabled && (options.dogs || options.cats || options.cars);
     const look = wanted ? JSON.stringify(options) : null;

@@ -82,16 +82,83 @@ globalThis.StreetSprites = (() => {
     van: { length: 40, roof: 18, roofX: -4 },
     pickup: { length: 42, roof: 14, roofX: 5 },
   };
-  const PAINTS = [
-    { b: "#e2483d", l: "#ff8272", d: "#a32a26" },
-    { b: "#3f86d6", l: "#7db8f5", d: "#275a9c" },
-    { b: "#45a86b", l: "#82d69d", d: "#2a7147" },
-    { b: "#8d62c4", l: "#bb97e8", d: "#5f3d8d" },
-  ];
+  /**
+   * What the cars look like. Every theme has four `paints` (body, light, dark).
+   * `sign` sits on the taxi, `panel` on the van's side, `cargo` in the pickup;
+   * `roofs` tells how high a cat sits if a car carries something on its roof.
+   */
+  const CAR_THEMES = {
+    everyday: {
+      label: "Everyday",
+      paints: [
+        { b: "#e2483d", l: "#ff8272", d: "#a32a26" },
+        { b: "#3f86d6", l: "#7db8f5", d: "#275a9c" },
+        { b: "#45a86b", l: "#82d69d", d: "#2a7147" },
+        { b: "#8d62c4", l: "#bb97e8", d: "#5f3d8d" },
+      ],
+      panel: [
+        "wwwwwwwwwwwwwwwwww",
+        "wccpccwwwwwwwwwwww",
+        "wccpccwwsssssssssw",
+        "wccccccwwwwwwwwwww",
+        "wccccwwwwsssssswww",
+      ],
+      cargo: [
+        "......ccpcc.......",
+        "......ccpcc.......",
+        ".ccpccccccc.sssss.",
+        ".ccpccccpcc.sGGGs.",
+        ".cccccccpcc.sssss.",
+      ],
+    },
+    christmas: {
+      label: "Christmas",
+      paints: [
+        { b: "#d8323c", l: "#ff7a72", d: "#98202c" },
+        { b: "#2f8d57", l: "#6cc48c", d: "#1f6a40" },
+        { b: "#3f86d6", l: "#7db8f5", d: "#275a9c" },
+        { b: "#efe6d6", l: "#ffffff", d: "#bfb29c" },
+      ],
+      sign: ["...rrr..", "..rrrrw.", ".rrrrr..", ".wwwwww."],
+      panel: [
+        "rrrrrrrryyrrrrrrrr",
+        "rrrrrrrryyrrrrrrrr",
+        "yyyyyyyyyyyyyyyyyy",
+        "rrrrrrrryyrrrrrrrr",
+        "rrrrrrrryyrrrrrrrr",
+      ],
+    },
+    summer: {
+      label: "Summer",
+      paints: [
+        { b: "#3fc1b8", l: "#8fe6dd", d: "#238880" },
+        { b: "#ff8a6b", l: "#ffbda6", d: "#cf5b3f" },
+        { b: "#f58fb5", l: "#ffc4da", d: "#c75f88" },
+        { b: "#6cb8f0", l: "#aadbff", d: "#3f86bd" },
+      ],
+      roofs: { hatchback: 16 },
+      sign: ["..ccc...", "..ccc...", "..rrr...", "ccccccc."],
+      panel: [ // the ice cream counter
+        "rrwwrrwwrrwwrrwwrr",
+        "rrwwrrwwrrwwrrwwrr",
+        "GGGGGGGGGGGGGGGGGG",
+        "GGuGGGwGGGuGGGyGGG",
+        "GGcGGGcGGGcGGGcGGG",
+      ],
+      cargo: [
+        "..rww.............",
+        ".rrwwii..hrrrrrrrh",
+        ".rrwwii..hrKrrKrrh",
+        ".yyiirr...hrrKrrh.",
+        "..yirr.....hhhhh..",
+      ],
+    },
+  };
   const TAXI_PAINT = { b: "#ffc527", l: "#ffe27a", d: "#c98d0c" };
   const CAR_COLORS = {
     g: "#bfe6f5", G: "#8fc6de", s: "#cfd5db", K: INK, t: "#3a383b", R: "#a3262a", F: "#ff5a4a",
     y: "#fff0a0", o: "#ffa02e", w: "#ffffff", n: "#e3bd86", k: "#4a3b38", f: "#2f8d57", h: "#1f6a40", r: "#f0283c",
+    c: "#dcab6a", p: "#a8743a", u: "#ff9cc4", i: "#46b9e0",
   };
 
   const ICONS = {
@@ -283,7 +350,8 @@ globalThis.StreetSprites = (() => {
 
   // ---- cars -------------------------------------------------------------------
 
-  function drawCar(g, model, { turn, braking, blinking }) {
+  function drawCar(g, model, themeName, { turn, braking, blinking }) {
+    const theme = CAR_THEMES[themeName];
     const { length } = CARS[model];
     const left = -length / 2;
     const right = left + length - 1;
@@ -295,9 +363,8 @@ globalThis.StreetSprites = (() => {
       g.rows(["g", "gg", "ggg", "gggg", "ggggg"], right - 5, -17);
       g.rect(right - 14, -16, 9, 5, "g");
       driver(right - 12, -15);
-      g.rect(left + 3, -16, 18, 5, "r"); // wrapped like a present
-      g.rect(left + 11, -16, 2, 5, "y");
-      g.rect(left + 3, -14, 18, 1, "y");
+      g.rows(theme.panel, left + 3, -16);
+      if (themeName === "summer") g.rows([".uuu.", "uuuuu", "uuwuu", ".ccc.", "..c.."], left + 2, -23); // ice cream
     } else if (model === "pickup") {
       const cab = right - 22;
       g.rect(cab, -14, 12, 1, "l");
@@ -307,12 +374,14 @@ globalThis.StreetSprites = (() => {
       g.rect(left, -9, length, 6, "b");
       g.rect(left, -9, 19, 1, "l");
       g.rect(right - 9, -9, 9, 1, "l");
-      // the tree it brings home, lying in the back
-      for (let i = 0; i < 17; i++) {
-        const tall = 1 + Math.ceil(((17 - i) % 6) / 1.6 + (17 - i) / 7);
-        g.rect(left + 1 + i, -9 - tall, 1, tall, i % 3 ? "f" : "h");
+      if (theme.cargo) g.rows(theme.cargo, left + 1, -9 - theme.cargo.length);
+      else { // the Christmas tree it brings home, lying in the back
+        for (let i = 0; i < 17; i++) {
+          const tall = 1 + Math.ceil(((17 - i) % 6) / 1.6 + (17 - i) / 7);
+          g.rect(left + 1 + i, -9 - tall, 1, tall, i % 3 ? "f" : "h");
+        }
+        for (const [x, y, c] of [[3, -12, "r"], [6, -11, "y"], [9, -11, "o"], [13, -10, "r"]]) g.set(left + x, y, c);
       }
-      for (const [x, y, c] of [[3, -12, "r"], [6, -11, "y"], [9, -11, "o"], [13, -10, "r"]]) g.set(left + x, y, c);
     } else {
       g.rect(left + 9, -14, 14, 1, "l");
       for (let i = 0; i < 4; i++) {
@@ -327,6 +396,12 @@ globalThis.StreetSprites = (() => {
         g.rect(left + 13, -17, 6, 3, "w");
         g.rect(left + 14, -16, 4, 1, "K");
         for (let x = 2; x < length - 2; x++) if (x % 4 < 2) g.set(left + x, -6, "K");
+        if (theme.sign) g.rows(theme.sign, left + 12, -17 - theme.sign.length);
+      } else if (themeName === "christmas") { // a reindeer: antlers, and the nose below
+        for (const x of [17, 21]) g.rows(["c.c", "ccc", ".c.", ".c."], left + x, -18);
+      } else if (themeName === "summer") { // a surfboard on the rack
+        for (const x of [10, 21]) g.set(left + x, -15, "K");
+        g.rows([".wwwwwryrwwwwwwww."], left + 6, -16);
       }
     }
     g.rect(left, -4, length, 1, "d");
@@ -334,6 +409,7 @@ globalThis.StreetSprites = (() => {
     g.rect(right - 1, -4, 3, 1, "s");
     g.rect(left, -7, 2, 2, blinking ? "o" : braking ? "F" : "R");
     g.rect(right - 1, -7, 2, 2, blinking ? "o" : "y");
+    if (model === "hatchback" && themeName === "christmas") g.rect(right - 1, -8, 3, 3, "r");
     for (const x of [left + 7, right - 7]) {
       g.limb([x, -4], [x, -4], 3.7, "K");
       g.limb([x, -4], [x, -4], 2.3, "t");
@@ -361,12 +437,12 @@ globalThis.StreetSprites = (() => {
       return g.bake(looks.colors, flip);
     });
 
-  const car = (model, paint, state, flip) =>
-    cached(["car", model, paint, state.turn, state.braking, state.blinking, flip].join(), () => {
+  const car = (theme, model, paint, state, flip) =>
+    cached(["car", theme, model, paint, state.turn, state.braking, state.blinking, flip].join(), () => {
       const g = grid();
-      drawCar(g, model, state);
+      drawCar(g, model, theme, state);
       g.outline();
-      return g.bake({ ...CAR_COLORS, ...(model === "taxi" ? TAXI_PAINT : PAINTS[paint]) }, flip);
+      return g.bake({ ...CAR_COLORS, ...(model === "taxi" ? TAXI_PAINT : CAR_THEMES[theme].paints[paint]) }, flip);
     });
 
   /** A speech bubble whose tip is at the origin. */
@@ -401,5 +477,5 @@ globalThis.StreetSprites = (() => {
       return g.bake({ s: "#cfd5db", w: "#ffffff" }, false);
     });
 
-  return { DOGS, CATS, CARS, PAINTS, FRAMES, animal, car, bubble, ball, flag };
+  return { DOGS, CATS, CARS, CAR_THEMES, FRAMES, animal, car, bubble, ball, flag };
 })();

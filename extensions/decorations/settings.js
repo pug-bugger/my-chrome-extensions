@@ -10,6 +10,7 @@ globalThis.MyExtSettings = (() => {
     streetDogs: true, // who is out along the bottom of the page
     streetCats: true,
     streetCars: true,
+    carTheme: "christmas", // a key of StreetSprites.CAR_THEMES
   });
 
   const load = () => chrome.storage.sync.get(DEFAULTS);

@@ -42,6 +42,7 @@ Settings in the popup:
   - *Stars & vines*: stars, leafy vines, and a monkey that swings hand over hand
     along the top edge of the page, from left to right
 - **Street**: which of dogs, cats and cars are out along the bottom of the page
+- **Car theme**: everyday, Christmas or summer
 - **Animation**: everything moves, or is completely still
 - **Size**: small, medium or large
 
@@ -189,6 +190,8 @@ save, watch) and `background.js` (updates open tabs after a new version).
 - **New dog, cat or car**: add an entry to `DOGS`, `CATS` or `CARS` in
   `extensions/decorations/street-sprites.js`. A car also needs its shape
   in `drawCar`.
+- **New car theme**: add an entry to `CAR_THEMES` in the same file. The popup picks
+  it up by itself.
 - **What animals do**: `decide` in `extensions/decorations/street.js`
   weighs the activities; each activity is a generator function above it.
 - **Plain-text link format** (`Title - URL`): change `link_formats` in

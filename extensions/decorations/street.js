@@ -13,12 +13,13 @@
 //
 // Distances are in cells (one pixel of the pixel art), times in seconds.
 globalThis.Street = (() => {
-  const { DOGS, CATS, CARS, PAINTS, FRAMES } = StreetSprites;
+  const { DOGS, CATS, CARS, CAR_THEMES, FRAMES } = StreetSprites;
 
   const STEP = 1 / 30;
   const HEIGHT = 50;
   const CELL = 15 / 7; // the size of the garland monkey's pixels
   const EDGE = 14; // animals stay this far inside the page
+  const ROOF_JUMP = 14; // how near a cat must be to its spot on a roof to jump up
 
   // Depth: 0 is the front of the pavement; higher is further away.
   const CURB = 2;
@@ -28,7 +29,9 @@ globalThis.Street = (() => {
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const approach = (value, target, step) => value + clamp(target - value, -step, step);
 
-  function createWorld({ width, dogs, cats, cars, random = Math.random }) {
+  function createWorld({ width, dogs, cats, cars, carTheme, random = Math.random }) {
+    const themeName = carTheme in CAR_THEMES ? carTheme : "christmas";
+    const theme = CAR_THEMES[themeName];
     const world = { width, now: 0, animals: [], cars: [], particles: [], ball: null, flag: null };
     const scenes = new Set();
     let nextCar = 1;
@@ -215,9 +218,11 @@ globalThis.Street = (() => {
       yield* climbDown(a);
     }
     function* climb(a, car) {
-      yield* goTo(a, car.x + car.roofX - a.dir * 14, topSpeed(a) * 0.8, 6);
+      const spot = car.x + car.roofX;
+      yield* goTo(a, spot + (a.x < spot ? -1 : 1) * (ROOF_JUMP - 4), topSpeed(a) * 0.8);
+      if (Math.abs(spot - a.x) > ROOF_JUMP) return false; // did not get there
       if (car.state !== "parked" || world.animals.some((other) => other.perch === car)) return false;
-      yield* leap(a, car.x + car.roofX, { height: car.roof, z: car.z, peak: 7 });
+      yield* leap(a, spot, { height: car.roof, z: car.z, peak: 7 });
       a.perch = car;
       return true;
     }
@@ -449,8 +454,8 @@ globalThis.Street = (() => {
       let jumps = 0;
       for (const end = world.now + 10; world.now < end && dog.energy > 0.12; ) {
         const refuge = world.cars.find((car) => car.state === "parked" && car.leaveAt > world.now + 4
-          && (car.x - cat.x) * away > 0 && distance(car, cat) < 260 && !world.animals.some((a) => a.perch === car));
-        if (refuge && distance(refuge, cat) < 30) {
+          && (car.x + car.roofX - cat.x) * away > 0 && distance(car, cat) < 260 && !world.animals.some((a) => a.perch === car));
+        if (refuge && Math.abs(refuge.x + refuge.roofX - cat.x) < ROOF_JUMP) {
           stop(dog);
           yield* leap(cat, refuge.x + refuge.roofX, { height: refuge.roof, z: refuge.z, peak: 7 });
           cat.perch = refuge;
@@ -754,7 +759,8 @@ globalThis.Street = (() => {
       if (world.cars.some((car) => car.lane === lane && distance(car, { x }) < length + 30)) return;
       const parks = lane === NEAR_LANE && world.width > 200 && chance(0.45) && !world.cars.some((car) => car.parkAt);
       world.cars.push({
-        ...CARS[model], model, paint: Math.floor(random() * PAINTS.length),
+        ...CARS[model], roof: theme.roofs?.[model] ?? CARS[model].roof,
+        theme: themeName, model, paint: Math.floor(random() * theme.paints.length),
         x, z: lane, h: 0, lane, dir, speed: 45, cruise: between(38, 72), braking: false, turned: 0,
         state: "driving", parkAt: parks ? between(0.25, 0.75) * world.width : null, leaveAt: 0,
         emote: null, emoteUntil: 0, nextHonk: 0,
@@ -904,7 +910,7 @@ globalThis.Street = (() => {
       };
       items.push({ z: car.z, draw: () => {
         shadow(car.x, car.z, car.length);
-        put(StreetSprites.car(car.model, car.paint, state, car.dir < 0), car.x, car.z);
+        put(StreetSprites.car(car.theme, car.model, car.paint, state, car.dir < 0), car.x, car.z);
       } });
     }
     for (const a of world.animals) {
@@ -949,7 +955,7 @@ globalThis.Street = (() => {
    * Starts a street in `parent`, as wide as `width` CSS pixels, and returns
    * { resize, stop }. It pauses by itself while the tab is hidden.
    */
-  function start(parent, { scale, animated, dogs, cats, cars, width }) {
+  function start(parent, { scale, animated, dogs, cats, cars, carTheme, width }) {
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d");
     let world = null;
@@ -964,7 +970,7 @@ globalThis.Street = (() => {
       canvas.height = HEIGHT;
       canvas.style.cssText = `display:block;width:${cells * cell}px;height:${HEIGHT * cell}px;image-rendering:pixelated`;
       if (animated && world) world.resize(cells);
-      else world = createWorld({ width: cells, dogs, cats, cars, random: animated ? Math.random : seeded(7) });
+      else world = createWorld({ width: cells, dogs, cats, cars, carTheme, random: animated ? Math.random : seeded(7) });
       if (!animated) while (world.now < 20) world.step();
       paint(context, world);
     }

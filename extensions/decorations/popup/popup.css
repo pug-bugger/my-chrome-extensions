@@ -122,6 +122,12 @@ input[role="switch"]:checked:active::before { translate: 11px; }
 }
 .chips label:has(:checked) { background: light-dark(#2b4d7a, #4d80c2); color: #fff; }
 
+/* Car themes */
+#car-themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 10px 4px; }
+#car-themes .style { display: grid; justify-items: center; align-content: end; padding-top: 6px; background: var(--track); }
+#car-themes canvas { image-rendering: pixelated; }
+#car-themes span { padding: 3px 0 4px; }
+
 /* Garland groups */
 /* An inset panel with arrows on the right, so groups don't read as features. */
 #style-groups { margin: 0 10px 10px; border-radius: 9px; background: var(--track); }

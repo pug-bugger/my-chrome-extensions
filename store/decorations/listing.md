@@ -30,6 +30,8 @@ Copy these into the [developer dashboard](https://chrome.google.com/webstore/dev
 > swings along the top of the page. Pick the size, choose who is out on the street,
 > or have everything stand still.
 >
+> The cars come in three themes: everyday, Christmas and summer.
+>
 > The decorations never get in your way: you can click whatever is behind them,
 > and they are left out when you print. No ads, no accounts, no data collection.
 

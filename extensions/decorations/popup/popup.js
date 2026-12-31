@@ -34,6 +34,21 @@ function initExpander(button, openByDefault) {
   });
 }
 
+// ---- car themes --------------------------------------------------------------
+
+for (const [theme, { label }] of Object.entries(StreetSprites.CAR_THEMES)) {
+  const card = document.createElement("label");
+  card.className = "style";
+  const radio = document.createElement("input");
+  Object.assign(radio, { type: "radio", name: "carTheme", value: theme, className: "hidden" });
+  const { image } = StreetSprites.car(theme, "pickup", 1, { turn: 0, braking: false, blinking: false }, false);
+  image.style.width = `${image.width * 1.25}px`;
+  const caption = document.createElement("span");
+  caption.textContent = label;
+  card.append(radio, image, caption);
+  document.getElementById("car-themes").append(card);
+}
+
 // ---- garland groups --------------------------------------------------------
 
 function styleCard(style, label) {
@@ -80,6 +95,7 @@ MyExtSettings.watch((settings) => {
     control.checked = control.type === "checkbox" ? value : control.value === value;
   }
   document.getElementById("decoration-options").disabled = !settings.decorationsEnabled;
+  document.getElementById("car-themes-block").hidden = !settings.streetCars;
 
   const current = Garland.STYLES[settings.decorationStyle] ?? Garland.STYLES.bulbs;
   for (const { key, button, selected } of groups) {
